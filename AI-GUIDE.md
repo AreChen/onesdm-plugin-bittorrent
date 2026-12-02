@@ -1,5 +1,10 @@
 # BitTorrent
 
+For CGPeers torrents, pass `"options":{"client-profile":"qbittorrent"}`.
+The client identity menu also offers BitTorrent (the default), native rqbit,
+and a custom User-Agent. Presets set both the HTTP User-Agent and peer ID.
+The custom profile uses `options.user-agent` and retains rqbit's native peer ID.
+
 Use `ndm_bittorrent__download` for a magnet URI, a remote `.torrent` URL, or
 the absolute path to a local `.torrent` file. For a mixed batch, set
 `"plugin":"bittorrent"` on the applicable `ndm_download` items. Leave
