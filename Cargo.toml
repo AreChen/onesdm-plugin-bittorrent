@@ -1,6 +1,6 @@
 [package]
-name = "ndm-bittorrent-engine"
-version = "0.1.5"
+name = "odm-bittorrent-engine"
+version = "0.1.6"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
@@ -12,6 +12,9 @@ ndm-plugin-sdk = { git = "https://github.com/AreChen/NDM-Next.git", rev = "963c9
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream"] }
 serde_json = "1"
 tokio = { version = "1", features = ["fs", "io-util", "macros", "rt-multi-thread", "time"] }
+
+[build-dependencies]
+embed-resource = "3.0.12"
 
 [profile.release]
 strip = "symbols"

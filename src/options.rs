@@ -38,19 +38,19 @@ pub(crate) fn session(
         return Err(FailureReason::InvalidOptions);
     }
     let profile = match request.options.get("client-profile") {
-        None => "bittorrent",
+        None => "qbittorrent",
         Some(Value::String(profile)) => profile.as_str(),
         Some(_) => return Err(FailureReason::InvalidOptions),
     };
     let (peer_id, client_name_and_version) = match profile {
-        // The previous release saved "auto" on newly created tasks.
-        "bittorrent" | "auto" => (
-            Some(generate_peer_id(b"-BT7a50-")),
-            Some("BitTorrent/7.10.5".to_owned()),
-        ),
-        "qbittorrent" => (
+        // Version 0.1.4 saved "auto" on tasks using the default identity.
+        "qbittorrent" | "auto" => (
             Some(generate_peer_id(b"-qB5100-")),
             Some("qBittorrent/5.1.0".to_owned()),
+        ),
+        "bittorrent" => (
+            Some(generate_peer_id(b"-BT7a50-")),
+            Some("BitTorrent/7.10.5".to_owned()),
         ),
         "rqbit" => (None, None),
         "custom" => {
@@ -116,8 +116,8 @@ mod tests {
     #[test]
     fn client_profiles_set_matching_tracker_and_peer_identification() {
         for (profile, prefix, name) in [
-            (None, b"-BT7a50-", "BitTorrent/7.10.5"),
-            (Some("auto"), b"-BT7a50-", "BitTorrent/7.10.5"),
+            (None, b"-qB5100-", "qBittorrent/5.1.0"),
+            (Some("auto"), b"-qB5100-", "qBittorrent/5.1.0"),
             (Some("bittorrent"), b"-BT7a50-", "BitTorrent/7.10.5"),
             (Some("qbittorrent"), b"-qB5100-", "qBittorrent/5.1.0"),
         ] {

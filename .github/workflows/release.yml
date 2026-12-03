@@ -62,7 +62,7 @@ jobs:
             version=$(python -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
             [[ "$GITHUB_REF_NAME" == "v$version" ]]
           fi
-          python tools/package.py --binary "target/release/ndm-bittorrent-engine$BINARY_SUFFIX" \
+          python tools/package.py --binary "target/release/odm-bittorrent-engine$BINARY_SUFFIX" \
             --platform "$PACKAGE_PLATFORM" --audit third-party.html
           cd dist
           python - <<'PY'
