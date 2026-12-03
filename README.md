@@ -2,14 +2,14 @@
 
 This engine downloads magnet links and local or remote `.torrent` files
 using librqbit. In OnesDM, choose any subset of files from a torrent or
-magnet link, or use a filename regex for automated downloads. Resuming checks
+magnet link, or use a filename regex for automated downloads. Downloads with
+multiple files use the torrent's name for the output folder. Resuming checks
 existing pieces in the task workspace.
 
-Choose a client identity in the task options or plugin settings. Automatic uses
-BitTorrent 7.10.5 by default and qBittorrent 5.1.0 for CGPeers torrents. You can
-also select a preset, native rqbit, or a custom User-Agent. Presets set the
-tracker User-Agent, peer ID, and extended handshake name together. The custom
-User-Agent keeps rqbit's native peer ID.
+Choose a client identity in the task options or plugin settings. BitTorrent
+7.10.5 is the default. Presets set the tracker User-Agent, peer ID, and
+extended handshake name together. The custom User-Agent keeps rqbit's native
+peer ID.
 
 Options include DHT, local peer discovery, µTP, UPnP, download and upload
 limits, and up to 128 simultaneous peers per task. Leave the peer limit
@@ -32,13 +32,12 @@ sidecars for each version tag.
 
 ## 中文
 
-客户端标识默认为自动，通常使用 BitTorrent 7.10.5，遇到 CGPeers 则使用
-qBittorrent 5.1.0。任务选项和插件设置也可手动选择预设、rqbit 原生标识或自定义
-User-Agent。预设同步设置 Tracker User-Agent、peer_id 和扩展握手名称。
-自定义 User-Agent 使用 rqbit 原生 peer_id。
+任务选项和插件设置提供客户端标识列表，默认 BitTorrent 7.10.5。
+预设同步设置 Tracker User-Agent、peer_id 和扩展握手名称。自定义 User-Agent
+使用 rqbit 原生 peer_id。
 
 在新建下载中粘贴磁力链接或选择 `.torrent` 文件，点击 **选择下载文件** 勾选要保存的
-文件。自动化仍可使用文件正则筛选。插件可配置 DHT、局域网发现、µTP、UPnP、下载限速、
+文件。下载多个文件时，输出目录沿用种子名称。自动化仍可使用文件正则筛选。插件可配置 DHT、局域网发现、µTP、UPnP、下载限速、
 上传限速和节点连接上限。节点上限留空时沿用 OnesDM 的线程数，每个任务最多 128 个节点。
 
 下载完成后可手动开始或停止做种。引擎只读取已保存文件，并上传校验通过的分片。跨越未选文件的

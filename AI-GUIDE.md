@@ -1,8 +1,7 @@
 # BitTorrent
 
-The automatic client identity uses BitTorrent by default and qBittorrent for
-CGPeers. Set `options.client-profile` to `bittorrent`, `qbittorrent`, `rqbit`,
-or `custom` to choose an identity explicitly. Presets set both the HTTP
+The default client identity is BitTorrent. Set `options.client-profile` to
+`bittorrent`, `qbittorrent`, `rqbit`, or `custom`. Presets set both the HTTP
 User-Agent and peer ID.
 The custom profile uses `options.user-agent` and retains rqbit's native peer ID.
 

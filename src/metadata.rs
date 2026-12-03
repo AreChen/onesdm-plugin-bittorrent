@@ -1,17 +1,14 @@
 use std::{
+    io::ErrorKind,
     path::{Component, Path, PathBuf},
     sync::Arc,
     time::Duration,
 };
 
-use librqbit::{
-    AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, Session,
-    torrent_from_bytes,
-};
+use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, Session};
 use ndm_plugin_sdk::{
     DownloadRequest, DownloadSource, ENGINE_STATE_DIRECTORY, FailureReason, SourceFile, SourceFiles,
 };
-use reqwest::Url;
 use serde_json::Value;
 use tokio::{
     fs,
@@ -23,9 +20,9 @@ const METADATA_LIMIT: usize = 8 * 1024 * 1024;
 pub(crate) async fn list(
     session: &Arc<Session>,
     request: &DownloadRequest,
-    source: AddTorrent<'_>,
     apply_filter: bool,
 ) -> Result<ListOnlyResponse, FailureReason> {
+    let source = source(request).await?;
     let only_files_regex = (apply_filter && request.selection.is_none())
         .then(|| {
             request
@@ -42,6 +39,8 @@ pub(crate) async fn list(
             source,
             Some(AddTorrentOptions {
                 list_only: true,
+                // The download directory is chosen from the validated metadata.
+                sub_folder: Some(String::new()),
                 only_files_regex,
                 ..Default::default()
             }),
@@ -152,30 +151,89 @@ pub(crate) async fn remember(
         .map_err(|_| FailureReason::Storage)
 }
 
-pub(crate) fn uses_cgpeers_tracker(source: &AddTorrent<'_>) -> bool {
-    let matches_tracker = |tracker: &str| {
-        Url::parse(tracker).is_ok_and(|url| {
-            matches!(url.scheme(), "http" | "https") && url.host_str() == Some("tracker.cgpeers.to")
-        })
+pub(crate) async fn download_directory(
+    workspace: &Path,
+    listing: &ListOnlyResponse,
+) -> Result<PathBuf, FailureReason> {
+    let legacy = workspace.join("payload");
+    let directory = if listing.info.info().files.is_some() {
+        workspace.join(portable_folder_name(
+            &listing.info.name().unwrap_or_default(),
+        ))
+    } else {
+        legacy.clone()
     };
-    match source {
-        AddTorrent::TorrentFileBytes(bytes) => torrent_from_bytes(bytes).is_ok_and(|torrent| {
-            torrent.info.data.private
-                && torrent
-                    .iter_announce()
-                    .filter_map(|tracker| std::str::from_utf8(tracker.as_ref()).ok())
-                    .any(matches_tracker)
-        }),
-        AddTorrent::Url(link) => Url::parse(link).is_ok_and(|url| {
-            url.scheme() == "magnet"
-                && url
-                    .query_pairs()
-                    .any(|(key, value)| key == "tr" && matches_tracker(&value))
-        }),
+    if !directory_exists(&directory).await?
+        && directory != legacy
+        && directory_exists(&legacy).await?
+    {
+        // A paused transfer can reuse all of its cached files under the new name.
+        fs::rename(&legacy, &directory)
+            .await
+            .map_err(|_| FailureReason::Storage)?;
+    }
+    Ok(directory)
+}
+
+fn portable_folder_name(name: &str) -> String {
+    let mut name: String = name
+        .chars()
+        .map(|ch| {
+            if ch.is_control() || "<>:\"/\\|?*".contains(ch) {
+                '_'
+            } else {
+                ch
+            }
+        })
+        .collect();
+    // Leave space for the host's numeric suffix when the destination already exists.
+    name.truncate(name.floor_char_boundary(240));
+    let name = name.trim_end_matches([' ', '.']);
+    if name.is_empty() {
+        return "download".into();
+    }
+    let stem = name.split('.').next().unwrap_or_default();
+    let stem = stem.trim_end_matches(' ').to_ascii_uppercase();
+    let device_port = stem
+        .strip_prefix("COM")
+        .or_else(|| stem.strip_prefix("LPT"));
+    let reserved_device = matches!(
+        stem.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) || device_port.is_some_and(|port| {
+        matches!(port.as_bytes(), [b'1'..=b'9']) || matches!(port, "¹" | "²" | "³")
+    });
+    if reserved_device
+        || name.eq_ignore_ascii_case(ENGINE_STATE_DIRECTORY)
+        || name.eq_ignore_ascii_case("source.torrent")
+    {
+        format!("_{name}")
+    } else {
+        name.to_owned()
     }
 }
 
-pub(crate) async fn source(request: &DownloadRequest) -> Result<AddTorrent<'_>, FailureReason> {
+async fn directory_exists(path: &Path) -> Result<bool, FailureReason> {
+    match fs::symlink_metadata(path).await {
+        Ok(info) if info.is_dir() && !is_link(&info) => Ok(true),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+        _ => Err(FailureReason::Storage),
+    }
+}
+
+pub(crate) fn is_link(metadata: &std::fs::Metadata) -> bool {
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        metadata.file_attributes() & 0x400 != 0
+    }
+    #[cfg(not(windows))]
+    {
+        metadata.is_symlink()
+    }
+}
+
+async fn source(request: &DownloadRequest) -> Result<AddTorrent<'_>, FailureReason> {
     for path in [
         torrent_path(request),
         request.workspace.join("source.torrent"),
@@ -252,20 +310,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn magnet_compatibility_matches_the_tracker_hostname() {
-        for (tracker, expected) in [
-            ("https://tracker.cgpeers.to/announce", true),
-            ("https://tracker.cgpeers.to.example.org/announce", false),
-            ("https://tracker.cgpeers.to@example.org/announce", false),
-            ("https://example.org/tracker.cgpeers.to/announce", false),
+    fn folder_names_preserve_torrent_names_and_avoid_workspace_and_platform_collisions() {
+        for (name, expected) in [
+            ("项目素材 v2", "项目素材 v2"),
+            ("release/video\\sample", "release_video_sample"),
+            ("folder:details? ", "folder_details_"),
+            ("STATE", "_STATE"),
+            ("source.torrent", "_source.torrent"),
+            ("AUX.txt", "_AUX.txt"),
+            ("LPT²", "_LPT²"),
+            ("..", "download"),
         ] {
-            let mut magnet =
-                Url::parse("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567").unwrap();
-            magnet.query_pairs_mut().append_pair("tr", tracker);
-            assert_eq!(
-                uses_cgpeers_tracker(&AddTorrent::from_url(magnet.as_str())),
-                expected
-            );
+            assert_eq!(portable_folder_name(name), expected);
         }
     }
 }

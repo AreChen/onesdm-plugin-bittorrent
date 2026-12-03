@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "bittorrent",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "name": {"en": "BitTorrent", "zh": "BitTorrent"},
   "description": {"en": "Download magnet links and .torrent files with librqbit.", "zh": "使用 librqbit 下载磁力链接和 .torrent 种子。"},
   "engine": "ndm-bittorrent-engine",
@@ -15,8 +15,7 @@
   "panel": "panel.js",
   "skill": "AI-GUIDE.md",
   "options": [
-    {"key": "client-profile", "kind": "choice", "label": {"en": "Client identity", "zh": "客户端标识"}, "default": "auto", "help": {"en": "Automatic uses BitTorrent by default and qBittorrent for CGPeers.", "zh": "自动模式通常使用 BitTorrent，遇到 CGPeers 则使用 qBittorrent。"}, "choices": [
-      {"value": "auto", "label": {"en": "Automatic (BitTorrent)", "zh": "自动（BitTorrent）"}},
+    {"key": "client-profile", "kind": "choice", "label": {"en": "Client identity", "zh": "客户端标识"}, "default": "bittorrent", "help": {"en": "Sets the tracker User-Agent and peer identity together.", "zh": "同步设置 Tracker User-Agent 和节点客户端标识。"}, "choices": [
       {"value": "bittorrent", "label": {"en": "BitTorrent 7.10.5", "zh": "BitTorrent 7.10.5"}},
       {"value": "qbittorrent", "label": {"en": "qBittorrent 5.1.0", "zh": "qBittorrent 5.1.0"}},
       {"value": "rqbit", "label": {"en": "rqbit (native)", "zh": "rqbit（原生）"}},

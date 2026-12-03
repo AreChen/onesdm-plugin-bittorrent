@@ -7,6 +7,7 @@ use std::{
     time::Duration,
 };
 
+use crate::metadata::is_link;
 use anyhow::{Context, bail};
 use librqbit::{
     AddTorrent, AddTorrentOptions, ManagedTorrentShared, Session, TorrentMetadata,
@@ -17,11 +18,10 @@ use ndm_plugin_sdk::{DownloadRequest, FailureReason, Worker};
 pub(crate) async fn seed(
     session: &Arc<Session>,
     request: &DownloadRequest,
-    source: AddTorrent<'_>,
     output: &Path,
     worker: &Worker,
 ) -> Result<(), FailureReason> {
-    let listing = crate::metadata::list(session, request, source, true).await?;
+    let listing = crate::metadata::list(session, request, true).await?;
     let selected = listing.only_files.map(|files| files.into_iter().collect());
     let factory = PublishedFiles {
         output: output.to_path_buf(),
@@ -79,7 +79,7 @@ impl StorageFactory for PublishedFiles {
         metadata: &TorrentMetadata,
     ) -> anyhow::Result<Self::Storage> {
         let output = fs::symlink_metadata(&self.output)?;
-        if linked(&output) || !(output.is_file() || output.is_dir()) {
+        if is_link(&output) || !(output.is_file() || output.is_dir()) {
             bail!("invalid completed output");
         }
         let selected = |index| {
@@ -132,7 +132,7 @@ fn regular_child(root: &Path, relative: &Path) -> anyhow::Result<PathBuf> {
         path.push(name);
         match fs::symlink_metadata(&path) {
             Ok(info)
-                if !linked(&info)
+                if !is_link(&info)
                     && if parts.peek().is_some() {
                         info.is_dir()
                     } else {
@@ -147,18 +147,6 @@ fn regular_child(root: &Path, relative: &Path) -> anyhow::Result<PathBuf> {
         }
     }
     bail!("invalid path in completed torrent")
-}
-
-fn linked(metadata: &fs::Metadata) -> bool {
-    #[cfg(windows)]
-    {
-        use std::os::windows::fs::MetadataExt;
-        metadata.file_attributes() & 0x400 != 0
-    }
-    #[cfg(not(windows))]
-    {
-        metadata.is_symlink()
-    }
 }
 
 type OpenFiles = Arc<[Option<Mutex<File>>]>;
