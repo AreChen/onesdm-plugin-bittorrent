@@ -5,11 +5,11 @@ using librqbit. In OnesDM, choose any subset of files from a torrent or
 magnet link, or use a filename regex for automated downloads. Resuming checks
 existing pieces in the task workspace.
 
-Choose a client identity in the task options or plugin settings. BitTorrent
-7.10.5 is the default, with qBittorrent 5.1.0, native rqbit, and a custom
-User-Agent also available. Presets set the tracker User-Agent, peer ID, and
-extended handshake name together. For CGPeers torrents, choose qBittorrent
-5.1.0. The custom User-Agent keeps rqbit's native peer ID.
+Choose a client identity in the task options or plugin settings. Automatic uses
+BitTorrent 7.10.5 by default and qBittorrent 5.1.0 for CGPeers torrents. You can
+also select a preset, native rqbit, or a custom User-Agent. Presets set the
+tracker User-Agent, peer ID, and extended handshake name together. The custom
+User-Agent keeps rqbit's native peer ID.
 
 Options include DHT, local peer discovery, µTP, UPnP, download and upload
 limits, and up to 128 simultaneous peers per task. Leave the peer limit
@@ -32,9 +32,9 @@ sidecars for each version tag.
 
 ## 中文
 
-任务选项和插件设置提供客户端标识列表，默认 BitTorrent 7.10.5，也可选择
-qBittorrent 5.1.0、rqbit 原生标识或自定义 User-Agent。预设同步设置 tracker
-User-Agent、peer_id 和扩展握手名称。CGPeers 种子请选择 qBittorrent 5.1.0。
+客户端标识默认为自动，通常使用 BitTorrent 7.10.5，遇到 CGPeers 则使用
+qBittorrent 5.1.0。任务选项和插件设置也可手动选择预设、rqbit 原生标识或自定义
+User-Agent。预设同步设置 Tracker User-Agent、peer_id 和扩展握手名称。
 自定义 User-Agent 使用 rqbit 原生 peer_id。
 
 在新建下载中粘贴磁力链接或选择 `.torrent` 文件，点击 **选择下载文件** 勾选要保存的

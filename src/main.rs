@@ -28,8 +28,8 @@ impl Engine for BitTorrent {
         request: DownloadRequest,
         worker: &Worker,
     ) -> Result<Vec<String>, FailureReason> {
-        run(&request, worker, false, async |session| {
-            transfer(session, &request, worker).await
+        run(&request, worker, false, async |session, source| {
+            transfer(session, &request, source, worker).await
         })
     }
 
@@ -38,8 +38,8 @@ impl Engine for BitTorrent {
         request: DownloadRequest,
         worker: &Worker,
     ) -> Result<SourceFiles, FailureReason> {
-        run(&request, worker, true, async |session| {
-            metadata::visible_files(&metadata::list(session, &request, false).await?)
+        run(&request, worker, true, async |session, source| {
+            metadata::visible_files(&metadata::list(session, &request, source, false).await?)
         })
     }
 
@@ -49,30 +49,34 @@ impl Engine for BitTorrent {
         output: PathBuf,
         worker: &Worker,
     ) -> Result<(), FailureReason> {
-        run(&request, worker, false, async |session| {
-            sharing::seed(session, &request, &output, worker).await
+        run(&request, worker, false, async |session, source| {
+            sharing::seed(session, &request, source, &output, worker).await
         })
     }
 }
 
-fn run<T>(
-    request: &DownloadRequest,
+fn run<'a, T>(
+    request: &'a DownloadRequest,
     worker: &Worker,
     inspect: bool,
-    operation: impl AsyncFnOnce(&Arc<Session>) -> Result<T, FailureReason>,
+    operation: impl AsyncFnOnce(&Arc<Session>, AddTorrent<'a>) -> Result<T, FailureReason>,
 ) -> Result<T, FailureReason> {
-    let options = options::session(request, inspect)?;
     tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
         .build()
         .map_err(|_| FailureReason::Other)?
         .block_on(async {
+            let source = tokio::select! {
+                result = metadata::source(request) => result?,
+                () = stopped(worker) => return Err(FailureReason::Other),
+            };
+            let options = options::session(request, &source, inspect)?;
             let session = Session::new_with_opts(request.workspace.clone(), options)
                 .await
                 .map_err(|_| FailureReason::Network)?;
             let result = tokio::select! {
-                result = operation(&session) => result,
+                result = operation(&session, source) => result,
                 () = stopped(worker) => Err(FailureReason::Other),
             };
             session.stop().await;
@@ -89,10 +93,11 @@ async fn stopped(worker: &Worker) {
 async fn transfer(
     session: &Arc<Session>,
     request: &DownloadRequest,
+    source: AddTorrent<'_>,
     worker: &Worker,
 ) -> Result<Vec<String>, FailureReason> {
     let payload = request.workspace.join("payload");
-    let listing = metadata::list(session, request, true).await?;
+    let listing = metadata::list(session, request, source, true).await?;
     metadata::remember(request, &listing.torrent_bytes).await?;
     let handle = session
         .add_torrent(

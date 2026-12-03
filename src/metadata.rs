@@ -4,10 +4,14 @@ use std::{
     time::Duration,
 };
 
-use librqbit::{AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, Session};
+use librqbit::{
+    AddTorrent, AddTorrentOptions, AddTorrentResponse, ListOnlyResponse, Session,
+    torrent_from_bytes,
+};
 use ndm_plugin_sdk::{
     DownloadRequest, DownloadSource, ENGINE_STATE_DIRECTORY, FailureReason, SourceFile, SourceFiles,
 };
+use reqwest::Url;
 use serde_json::Value;
 use tokio::{
     fs,
@@ -19,9 +23,9 @@ const METADATA_LIMIT: usize = 8 * 1024 * 1024;
 pub(crate) async fn list(
     session: &Arc<Session>,
     request: &DownloadRequest,
+    source: AddTorrent<'_>,
     apply_filter: bool,
 ) -> Result<ListOnlyResponse, FailureReason> {
-    let source = source(request).await?;
     let only_files_regex = (apply_filter && request.selection.is_none())
         .then(|| {
             request
@@ -148,7 +152,30 @@ pub(crate) async fn remember(
         .map_err(|_| FailureReason::Storage)
 }
 
-async fn source(request: &DownloadRequest) -> Result<AddTorrent<'_>, FailureReason> {
+pub(crate) fn uses_cgpeers_tracker(source: &AddTorrent<'_>) -> bool {
+    let matches_tracker = |tracker: &str| {
+        Url::parse(tracker).is_ok_and(|url| {
+            matches!(url.scheme(), "http" | "https") && url.host_str() == Some("tracker.cgpeers.to")
+        })
+    };
+    match source {
+        AddTorrent::TorrentFileBytes(bytes) => torrent_from_bytes(bytes).is_ok_and(|torrent| {
+            torrent.info.data.private
+                && torrent
+                    .iter_announce()
+                    .filter_map(|tracker| std::str::from_utf8(tracker.as_ref()).ok())
+                    .any(matches_tracker)
+        }),
+        AddTorrent::Url(link) => Url::parse(link).is_ok_and(|url| {
+            url.scheme() == "magnet"
+                && url
+                    .query_pairs()
+                    .any(|(key, value)| key == "tr" && matches_tracker(&value))
+        }),
+    }
+}
+
+pub(crate) async fn source(request: &DownloadRequest) -> Result<AddTorrent<'_>, FailureReason> {
     for path in [
         torrent_path(request),
         request.workspace.join("source.torrent"),
@@ -218,4 +245,27 @@ pub(crate) fn relative(path: &Path) -> Result<String, FailureReason> {
         })
         .collect::<Result<Vec<_>, _>>()
         .map(|parts| parts.join("/"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn magnet_compatibility_matches_the_tracker_hostname() {
+        for (tracker, expected) in [
+            ("https://tracker.cgpeers.to/announce", true),
+            ("https://tracker.cgpeers.to.example.org/announce", false),
+            ("https://tracker.cgpeers.to@example.org/announce", false),
+            ("https://example.org/tracker.cgpeers.to/announce", false),
+        ] {
+            let mut magnet =
+                Url::parse("magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567").unwrap();
+            magnet.query_pairs_mut().append_pair("tr", tracker);
+            assert_eq!(
+                uses_cgpeers_tracker(&AddTorrent::from_url(magnet.as_str())),
+                expected
+            );
+        }
+    }
 }

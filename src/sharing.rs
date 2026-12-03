@@ -17,10 +17,11 @@ use ndm_plugin_sdk::{DownloadRequest, FailureReason, Worker};
 pub(crate) async fn seed(
     session: &Arc<Session>,
     request: &DownloadRequest,
+    source: AddTorrent<'_>,
     output: &Path,
     worker: &Worker,
 ) -> Result<(), FailureReason> {
-    let listing = crate::metadata::list(session, request, true).await?;
+    let listing = crate::metadata::list(session, request, source, true).await?;
     let selected = listing.only_files.map(|files| files.into_iter().collect());
     let factory = PublishedFiles {
         output: output.to_path_buf(),
