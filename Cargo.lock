@@ -1888,7 +1888,7 @@ dependencies = [
 
 [[package]]
 name = "odm-bittorrent-engine"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "anyhow",
  "embed-resource",

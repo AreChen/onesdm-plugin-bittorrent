@@ -1,9 +1,29 @@
 {
   "schema": 1,
   "id": "bittorrent",
-  "version": "0.1.6",
-  "name": {"en": "BitTorrent", "zh": "BitTorrent"},
-  "description": {"en": "Download magnet links and .torrent files with librqbit.", "zh": "使用 librqbit 下载磁力链接和 .torrent 种子。"},
+  "version": "0.1.7",
+  "name": {
+    "en": "BitTorrent",
+    "zh": "BitTorrent",
+    "zh-Hant": "BitTorrent",
+    "ja": "BitTorrent",
+    "ko": "BitTorrent",
+    "es": "BitTorrent",
+    "pt-BR": "BitTorrent",
+    "fr": "BitTorrent",
+    "de": "BitTorrent"
+  },
+  "description": {
+    "en": "Download magnet links and .torrent files with librqbit.",
+    "zh": "使用 librqbit 下载磁力链接和 .torrent 种子。",
+    "zh-Hant": "使用 librqbit 下載磁力連結和 .torrent 種子。",
+    "ja": "librqbit でマグネットリンクと .torrent ファイルをダウンロードします。",
+    "ko": "librqbit로 마그넷 링크와 .torrent 파일을 다운로드합니다.",
+    "es": "Descarga enlaces magnet y archivos .torrent con librqbit.",
+    "pt-BR": "Baixe links magnet e arquivos .torrent com librqbit.",
+    "fr": "Télécharge les liens magnet et fichiers .torrent avec librqbit.",
+    "de": "Magnetlinks und .torrent-Dateien mit librqbit herunterladen."
+  },
   "engine": "odm-bittorrent-engine",
   "engine_protocol": 1,
   "inputs": [
@@ -15,23 +35,253 @@
   "panel": "panel.js",
   "skill": "AI-GUIDE.md",
   "options": [
-    {"key": "client-profile", "kind": "choice", "label": {"en": "Client identity", "zh": "客户端标识"}, "default": "qbittorrent", "help": {"en": "Sets the tracker User-Agent and peer identity together.", "zh": "同步设置 Tracker User-Agent 和节点客户端标识。"}, "choices": [
-      {"value": "qbittorrent", "label": {"en": "qBittorrent 5.1.0", "zh": "qBittorrent 5.1.0"}},
-      {"value": "bittorrent", "label": {"en": "BitTorrent 7.10.5", "zh": "BitTorrent 7.10.5"}},
-      {"value": "rqbit", "label": {"en": "rqbit (native)", "zh": "rqbit（原生）"}},
-      {"value": "custom", "label": {"en": "Custom User-Agent", "zh": "自定义 User-Agent"}}
+    {"key": "client-profile", "kind": "choice", "label": {
+      "en": "Client identity",
+      "zh": "客户端标识",
+      "zh-Hant": "用戶端識別",
+      "ja": "クライアント識別情報",
+      "ko": "클라이언트 식별 정보",
+      "es": "Identidad del cliente",
+      "pt-BR": "Identidade do cliente",
+      "fr": "Identité du client",
+      "de": "Client-Kennung"
+    }, "default": "qbittorrent", "help": {
+      "en": "Sets the tracker User-Agent and peer identity together.",
+      "zh": "同步设置 Tracker User-Agent 和节点客户端标识。",
+      "zh-Hant": "同時設定 Tracker User-Agent 和節點的用戶端識別。",
+      "ja": "トラッカーへの User-Agent とピア識別情報をまとめて設定します。",
+      "ko": "트래커 User-Agent와 피어 식별 정보를 함께 설정합니다.",
+      "es": "Configura a la vez el User-Agent del rastreador y la identidad del par.",
+      "pt-BR": "Define o User-Agent do rastreador e a identidade do par em conjunto.",
+      "fr": "Définit simultanément le User-Agent du tracker et l’identité du pair.",
+      "de": "Legt den Tracker-User-Agent und die Peer-Kennung gemeinsam fest."
+    }, "choices": [
+      {"value": "qbittorrent", "label": {
+        "en": "qBittorrent 5.1.0",
+        "zh": "qBittorrent 5.1.0",
+        "zh-Hant": "qBittorrent 5.1.0",
+        "ja": "qBittorrent 5.1.0",
+        "ko": "qBittorrent 5.1.0",
+        "es": "qBittorrent 5.1.0",
+        "pt-BR": "qBittorrent 5.1.0",
+        "fr": "qBittorrent 5.1.0",
+        "de": "qBittorrent 5.1.0"
+      }},
+      {"value": "bittorrent", "label": {
+        "en": "BitTorrent 7.10.5",
+        "zh": "BitTorrent 7.10.5",
+        "zh-Hant": "BitTorrent 7.10.5",
+        "ja": "BitTorrent 7.10.5",
+        "ko": "BitTorrent 7.10.5",
+        "es": "BitTorrent 7.10.5",
+        "pt-BR": "BitTorrent 7.10.5",
+        "fr": "BitTorrent 7.10.5",
+        "de": "BitTorrent 7.10.5"
+      }},
+      {"value": "rqbit", "label": {
+        "en": "rqbit (native)",
+        "zh": "rqbit（原生）",
+        "zh-Hant": "rqbit（原生）",
+        "ja": "rqbit（ネイティブ）",
+        "ko": "rqbit(기본)",
+        "es": "rqbit (nativo)",
+        "pt-BR": "rqbit (nativo)",
+        "fr": "rqbit (natif)",
+        "de": "rqbit (nativ)"
+      }},
+      {"value": "custom", "label": {
+        "en": "Custom User-Agent",
+        "zh": "自定义 User-Agent",
+        "zh-Hant": "自訂 User-Agent",
+        "ja": "カスタム User-Agent",
+        "ko": "사용자 지정 User-Agent",
+        "es": "User-Agent personalizado",
+        "pt-BR": "User-Agent personalizado",
+        "fr": "User-Agent personnalisé",
+        "de": "Benutzerdefinierter User-Agent"
+      }}
     ]},
-    {"key": "user-agent", "kind": "text", "label": {"en": "Custom User-Agent", "zh": "自定义 User-Agent"}, "help": {"en": "Used with Custom User-Agent. Also sets the peer handshake client name. The peer ID keeps rqbit's native identity.", "zh": "选择自定义 User-Agent 时生效，同时设置节点握手中的客户端名称。peer_id 使用 rqbit 原生标识。"}, "max_length": 256},
-    {"key": "dht", "kind": "boolean", "label": {"en": "Find peers using DHT", "zh": "通过 DHT 查找节点"}, "default": true},
-    {"key": "local-discovery", "kind": "boolean", "label": {"en": "Local peer discovery", "zh": "查找局域网节点"}, "default": false},
-    {"key": "upnp", "kind": "boolean", "label": {"en": "UPnP port mapping", "zh": "UPnP 端口映射"}, "help": {"en": "Allow a compatible router to open an incoming peer port while the worker is running.", "zh": "插件运行期间，允许支持 UPnP 的路由器开放一个用于连接节点的入站端口。"}, "default": false},
-    {"key": "utp", "kind": "boolean", "label": {"en": "Allow µTP peers", "zh": "允许 µTP 节点"}, "default": false},
-    {"key": "peer-limit", "kind": "integer", "min": 1, "max": 128, "label": {"en": "Peer limit", "zh": "同时连接节点上限"}, "help": {"en": "Leave empty to use OnesDM's download thread setting. The engine supports up to 128 peers per task.", "zh": "留空时采用 OnesDM 的下载线程数。每个种子任务最多连接 128 个节点。"}},
-    {"key": "download-limit", "kind": "integer", "min": 0, "max": 1048576, "default": 0, "label": {"en": "Down limit (KiB/s)", "zh": "下载限速（KiB/s）"}, "help": {"en": "0 means unlimited.", "zh": "填 0 表示不限速。"}},
-    {"key": "upload-limit", "kind": "integer", "min": 0, "max": 1048576, "default": 0, "label": {"en": "Up limit (KiB/s)", "zh": "上传限速（KiB/s）"}, "help": {"en": "0 means unlimited. Applies during both downloading and seeding.", "zh": "填 0 表示不限速。下载和做种时都生效。"}},
-    {"key": "file-pattern", "kind": "text", "label": {"en": "File filter", "zh": "文件筛选"}, "help": {"en": "Optional filename regular expression. A file selection takes precedence.", "zh": "可填写文件名正则表达式。勾选的文件优先于正则筛选。"}, "max_length": 256}
+    {"key": "user-agent", "kind": "text", "label": {
+      "en": "Custom User-Agent",
+      "zh": "自定义 User-Agent",
+      "zh-Hant": "自訂 User-Agent",
+      "ja": "カスタム User-Agent",
+      "ko": "사용자 지정 User-Agent",
+      "es": "User-Agent personalizado",
+      "pt-BR": "User-Agent personalizado",
+      "fr": "User-Agent personnalisé",
+      "de": "Benutzerdefinierter User-Agent"
+    }, "help": {
+      "en": "Used with Custom User-Agent. Also sets the peer handshake client name. The peer ID keeps rqbit's native identity.",
+      "zh": "选择自定义 User-Agent 时生效，同时设置节点握手中的客户端名称。peer_id 使用 rqbit 原生标识。",
+      "zh-Hant": "選擇自訂 User-Agent 時生效，並設定節點交握時的用戶端名稱。節點 ID 仍使用 rqbit 的原生識別。",
+      "ja": "「カスタム User-Agent」選択時に適用され、ピアとのハンドシェイクで使うクライアント名にも反映されます。ピア ID には rqbit のネイティブ識別情報を使用します。",
+      "ko": "사용자 지정 User-Agent를 선택하면 적용되며 피어 핸드셰이크의 클라이언트 이름에도 사용됩니다. 피어 ID는 rqbit 기본 식별 정보를 유지합니다.",
+      "es": "Se aplica al elegir un User-Agent personalizado y también define el nombre de cliente durante el saludo entre pares. El ID del par conserva la identidad nativa de rqbit.",
+      "pt-BR": "Usado com um User-Agent personalizado. Também define o nome do cliente no handshake entre pares. O ID do par mantém a identidade nativa do rqbit.",
+      "fr": "S’applique lorsque vous choisissez un User-Agent personnalisé. Définit aussi le nom du client lors de la négociation entre pairs. L’identifiant du pair conserve celui de rqbit.",
+      "de": "Wird mit einem benutzerdefinierten User-Agent verwendet und legt auch den Client-Namen beim Peer-Handshake fest. Die Peer-ID bleibt die native rqbit-Kennung."
+    }, "max_length": 256},
+    {"key": "dht", "kind": "boolean", "label": {
+      "en": "Find peers using DHT",
+      "zh": "通过 DHT 查找节点",
+      "zh-Hant": "透過 DHT 查詢節點",
+      "ja": "DHT でピアを検索",
+      "ko": "DHT로 피어 찾기",
+      "es": "Buscar pares con DHT",
+      "pt-BR": "Encontrar pares via DHT",
+      "fr": "Trouver des pairs via DHT",
+      "de": "Peers über DHT finden"
+    }, "default": true},
+    {"key": "local-discovery", "kind": "boolean", "label": {
+      "en": "Local peer discovery",
+      "zh": "查找局域网节点",
+      "zh-Hant": "查詢區域網節點",
+      "ja": "ローカルピアの検出",
+      "ko": "로컬 피어 검색",
+      "es": "Detección de pares locales",
+      "pt-BR": "Descoberta de pares locais",
+      "fr": "Découverte des pairs locaux",
+      "de": "Lokale Peer-Erkennung"
+    }, "default": false},
+    {"key": "upnp", "kind": "boolean", "label": {
+      "en": "UPnP port mapping",
+      "zh": "UPnP 端口映射",
+      "zh-Hant": "UPnP 埠對映",
+      "ja": "UPnP ポートマッピング",
+      "ko": "UPnP 포트 매핑",
+      "es": "Mapeo de puertos UPnP",
+      "pt-BR": "Mapeamento de portas UPnP",
+      "fr": "Mappage de ports UPnP",
+      "de": "UPnP-Portfreigabe"
+    }, "help": {
+      "en": "Allow a compatible router to open an incoming peer port while the worker is running.",
+      "zh": "插件运行期间，允许支持 UPnP 的路由器开放一个用于连接节点的入站端口。",
+      "zh-Hant": "外掛執行期間，允許支援 UPnP 的路由器開放一個用於連線節點的入站埠。",
+      "ja": "動作中は対応ルーターにピアの着信ポートを開くよう要求します。",
+      "ko": "실행 중에 호환 라우터가 피어 수신 포트를 열도록 허용합니다.",
+      "es": "Permite que un router compatible abra un puerto de entrada para pares mientras se ejecuta el motor.",
+      "pt-BR": "Permite que um roteador compatível abra uma porta de entrada para pares enquanto o mecanismo estiver ativo.",
+      "fr": "Autorise un routeur compatible à ouvrir un port entrant pour les pairs pendant le transfert.",
+      "de": "Erlaubt einem kompatiblen Router, während des Betriebs einen eingehenden Peer-Port zu öffnen."
+    }, "default": false},
+    {"key": "utp", "kind": "boolean", "label": {
+      "en": "Allow µTP peers",
+      "zh": "允许 µTP 节点",
+      "zh-Hant": "允許 µTP 節點",
+      "ja": "µTP ピアを許可",
+      "ko": "µTP 피어 허용",
+      "es": "Permitir pares µTP",
+      "pt-BR": "Permitir pares µTP",
+      "fr": "Autoriser les pairs µTP",
+      "de": "µTP-Peers zulassen"
+    }, "default": false},
+    {"key": "peer-limit", "kind": "integer", "min": 1, "max": 128, "label": {
+      "en": "Peer limit",
+      "zh": "同时连接节点上限",
+      "zh-Hant": "同時連線節點上限",
+      "ja": "ピア数の上限",
+      "ko": "피어 수 제한",
+      "es": "Límite de pares",
+      "pt-BR": "Limite de pares",
+      "fr": "Limite de pairs",
+      "de": "Peer-Limit"
+    }, "help": {
+      "en": "Leave empty to use OnesDM's download thread setting. The engine supports up to 128 peers per task.",
+      "zh": "留空时采用 OnesDM 的下载线程数。每个种子任务最多连接 128 个节点。",
+      "zh-Hant": "留空時採用 OnesDM 的下載執行緒數。每個種子任務最多連線 128 個節點。",
+      "ja": "空欄にすると OnesDM のスレッド設定を使用します。1 タスクにつき最大 128 ピアです。",
+      "ko": "비워 두면 OnesDM의 다운로드 스레드 설정을 사용합니다. 작업당 최대 128개 피어를 지원합니다.",
+      "es": "Déjalo en blanco para usar los hilos de OnesDM. El motor admite hasta 128 pares por tarea.",
+      "pt-BR": "Deixe em branco para usar as threads do OnesDM. O mecanismo aceita até 128 pares por tarefa.",
+      "fr": "Laissez vide pour utiliser le réglage de fils d’OnesDM. Le moteur accepte jusqu’à 128 pairs par tâche.",
+      "de": "Leer lassen, um die Thread-Einstellung von OnesDM zu verwenden. Bis zu 128 Peers pro Auftrag."
+    }},
+    {"key": "download-limit", "kind": "integer", "min": 0, "max": 1048576, "default": 0, "label": {
+      "en": "Down limit (KiB/s)",
+      "zh": "下载限速（KiB/s）",
+      "zh-Hant": "下載限速（KiB/s）",
+      "ja": "下り上限（KiB/s）",
+      "ko": "다운로드 한도(KiB/s)",
+      "es": "Límite de bajada (KiB/s)",
+      "pt-BR": "Limite de download (KiB/s)",
+      "fr": "Limite en réception (KiB/s)",
+      "de": "Downloadlimit (KiB/s)"
+    }, "help": {
+      "en": "0 means unlimited.",
+      "zh": "填 0 表示不限速。",
+      "zh-Hant": "填 0 表示不限速。",
+      "ja": "0 は無制限です。",
+      "ko": "0은 무제한입니다.",
+      "es": "0 significa sin límite.",
+      "pt-BR": "0 significa sem limite.",
+      "fr": "0 signifie sans limite.",
+      "de": "0 bedeutet unbegrenzt."
+    }},
+    {"key": "upload-limit", "kind": "integer", "min": 0, "max": 1048576, "default": 0, "label": {
+      "en": "Up limit (KiB/s)",
+      "zh": "上传限速（KiB/s）",
+      "zh-Hant": "上傳限速（KiB/s）",
+      "ja": "上り上限（KiB/s）",
+      "ko": "업로드 한도(KiB/s)",
+      "es": "Límite de subida (KiB/s)",
+      "pt-BR": "Limite de upload (KiB/s)",
+      "fr": "Limite en envoi (Kio/s)",
+      "de": "Uploadlimit (KiB/s)"
+    }, "help": {
+      "en": "0 means unlimited. Applies during both downloading and seeding.",
+      "zh": "填 0 表示不限速。下载和做种时都生效。",
+      "zh-Hant": "填 0 表示不限速。下載和做種時都生效。",
+      "ja": "0 は無制限です。ダウンロード中とシード中の両方に適用されます。",
+      "ko": "0은 무제한입니다. 다운로드와 시드 배포에 모두 적용됩니다.",
+      "es": "0 significa sin límite. Se aplica a la descarga y a la siembra.",
+      "pt-BR": "0 significa sem limite. Vale durante o download e a semeadura.",
+      "fr": "0 signifie sans limite. S’applique au téléchargement et au partage.",
+      "de": "0 bedeutet unbegrenzt. Gilt beim Herunterladen und beim Seeden."
+    }},
+    {"key": "file-pattern", "kind": "text", "label": {
+      "en": "File filter",
+      "zh": "文件筛选",
+      "zh-Hant": "檔案篩選",
+      "ja": "ファイルフィルター",
+      "ko": "파일 필터",
+      "es": "Filtro de archivos",
+      "pt-BR": "Filtro de arquivos",
+      "fr": "Filtre de fichiers",
+      "de": "Dateifilter"
+    }, "help": {
+      "en": "Optional filename regular expression. A file selection takes precedence.",
+      "zh": "可填写文件名正则表达式。勾选的文件优先于正则筛选。",
+      "zh-Hant": "可填寫檔名正規表示式。勾選的檔案優先於正則篩選。",
+      "ja": "ファイル名の正規表現（任意）。ファイルを選択した場合は選択が優先されます。",
+      "ko": "파일 이름 정규식(선택). 파일을 직접 선택하면 선택 항목이 우선합니다.",
+      "es": "Expresión regular opcional para el nombre. La selección de archivos tiene prioridad.",
+      "pt-BR": "Expressão regular opcional para nomes. A seleção de arquivos tem prioridade.",
+      "fr": "Expression régulière facultative pour les noms. La sélection de fichiers est prioritaire.",
+      "de": "Optionaler regulärer Ausdruck für Dateinamen. Eine Dateiauswahl hat Vorrang."
+    }, "max_length": 256}
   ],
   "tools": [
-    {"id": "download", "name": {"en": "BitTorrent download", "zh": "BitTorrent 下载"}, "description": {"en": "Download a magnet link or .torrent file through OnesDM. Thread count controls the maximum simultaneous peer connections.", "zh": "通过 OnesDM 下载磁力链接或 .torrent 种子。线程数控制同时连接的节点上限。"}}
+    {"id": "download", "name": {
+      "en": "BitTorrent download",
+      "zh": "BitTorrent 下载",
+      "zh-Hant": "BitTorrent 下載",
+      "ja": "BitTorrent ダウンロード",
+      "ko": "BitTorrent 다운로드",
+      "es": "Descarga BitTorrent",
+      "pt-BR": "Download via BitTorrent",
+      "fr": "Téléchargement BitTorrent",
+      "de": "BitTorrent-Download"
+    }, "description": {
+      "en": "Download a magnet link or .torrent file through OnesDM. Thread count controls the maximum simultaneous peer connections.",
+      "zh": "通过 OnesDM 下载磁力链接或 .torrent 种子。线程数控制同时连接的节点上限。",
+      "zh-Hant": "透過 OnesDM 下載磁力連結或 .torrent 種子。執行緒數控制同時連線的節點上限。",
+      "ja": "OnesDM でマグネットリンクまたは .torrent ファイルをダウンロードします。スレッド数でピアの同時接続数を制限します。",
+      "ko": "OnesDM으로 마그넷 링크나 .torrent 파일을 다운로드합니다. 스레드 수는 최대 동시 피어 연결 수를 정합니다.",
+      "es": "Descarga un enlace magnet o archivo .torrent con OnesDM. Los hilos limitan los pares conectados a la vez.",
+      "pt-BR": "Baixe um link magnet ou arquivo .torrent pelo OnesDM. O número de threads limita as conexões simultâneas com pares.",
+      "fr": "Télécharge un lien magnet ou un fichier .torrent avec OnesDM. Le nombre de fils limite les connexions simultanées aux pairs.",
+      "de": "Magnetlink oder .torrent-Datei mit OnesDM laden. Die Threadzahl begrenzt die gleichzeitigen Peer-Verbindungen."
+    }}
   ]
 }
